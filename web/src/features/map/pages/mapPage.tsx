@@ -17,6 +17,8 @@ import {Check, CheckRow} from "../../../shared/ui/checkbox.tsx";
 import {btn} from "../../../shared/ui/card.tsx";
 import type {Place} from "../../../shared/lib/geocode.ts";
 import {DemoNotice, DemoToggle} from "../../../shared/components/demoToggle.tsx";
+import {useDemo} from "../../demo/demoStore.ts";
+import {DEMO_MARKER_TYPES} from "../../demo/demoWorld.ts";
 
 const PERIODS = [
     {days: 0, label: 'Увесь час'},
@@ -29,7 +31,10 @@ export const MapPage = () => {
     const navigate = useNavigate()
     const device = useDevicePosition()
     const {data: markers} = useMarkers()
-    const {data: types} = useMarkerTypes()
+    const {data: dbTypes} = useMarkerTypes()
+    const demoOn = useDemo((s) => s.on)
+    // У демо-режимі у фільтрі з'являються й типи перешкод, які є лише в демо-позначках
+    const types = useMemo(() => demoOn ? [...(dbTypes ?? []), ...DEMO_MARKER_TYPES.filter((t) => !dbTypes?.some((d) => d.id === t.id))] : dbTypes, [demoOn, dbTypes])
 
     const [map, setMap] = useState<L.Map | null>(null)
     const [sev, setSev] = useState<Set<string>>(() => new Set(SEVERITY_ORDER))
