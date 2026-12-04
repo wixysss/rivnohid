@@ -17,18 +17,21 @@ type MarkerFormProps = {
     onCancel?: () => void
 }
 export const MarkerForm = ({point, onSuccess, onCancel}: MarkerFormProps) => {
-    const {register, handleSubmit, setError, watch, formState: {errors, isSubmitting}} =
+    const {register, handleSubmit, setError, setValue, watch, formState: {errors, isSubmitting}} =
         useForm<MarkerValues>({resolver: zodResolver(markerSchema), defaultValues: {severity: 'warning', description: ''}})
     const {data: types} = useMarkerTypes()
     const {mutateAsync} = useCreateMarker()
     const severity = watch('severity')
+    const typeId = watch('typeId')
 
     const onSubmit = async (values: MarkerValues) => {
         try {
             await mutateAsync({...values, ...point})
             onSuccess()
-        } catch {
-            setError('root', {message: 'Не вдалося зберегти. Спробуйте ще раз.'})
+        } catch (e) {
+            console.error('createMarker failed', e)
+            const detail = e instanceof Error ? e.message : (e as { message?: string })?.message
+            setError('root', {message: `Не вдалося зберегти${detail ? `: ${detail}` : ''}. Спробуйте ще раз.`})
         }
     }
     return (
@@ -40,28 +43,31 @@ export const MarkerForm = ({point, onSuccess, onCancel}: MarkerFormProps) => {
                 <div className='grid grid-cols-2 gap-2'>
                     {types?.filter((t) => !DEVICE_ONLY.includes(t.slug)).map((t) => (
                         <label key={t.id} className='relative cursor-pointer'>
-                            <input type='radio' value={t.id} className='peer sr-only' {...register('typeId', {valueAsNumber: true})}/>
+                            {/* register + valueAsNumber для radio не працює (RHF віддає рядок), тому число кладемо самі */}
+                            <input type='radio' name='typeId' value={t.id} className='peer sr-only' checked={typeId === t.id}
+                                   onChange={() => setValue('typeId', t.id, {shouldValidate: true, shouldDirty: true})}/>
                             <span className='block rounded-xl border border-line px-3 py-2.5 text-center text-sm font-medium peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:font-semibold peer-checked:text-brand'>
                                 {t.label}
                             </span>
                         </label>
                     ))}
                 </div>
+                {types && types.length === 0 && <p className='text-sm text-sos'>Типи позначок не завантажились. Оновіть сторінку.</p>}
                 {errors.typeId && <p className='mt-1.5 text-sm text-sos'>{errors.typeId.message}</p>}
             </div>
 
             <div>
                 <h3 className='rv-label mb-2'>Стан</h3>
-                <div className='flex flex-col gap-1.5'>
+                <div className='grid grid-cols-3 gap-2'>
                     {SEVERITY_ORDER.map((s) => {
                         const m = LEVEL_META[SEVERITY_LEVEL[s]]
                         const on = severity === s
                         return (
-                            <label key={s} className='flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5'
+                            <label key={s} className='flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border px-2 py-2.5 text-center'
                                    style={on ? {background: m.soft, borderColor: m.color} : {borderColor: '#e2e3dd'}}>
                                 <input type='radio' value={s} className='sr-only' {...register('severity')}/>
-                                <LevelIcon level={SEVERITY_LEVEL[s]} size={15}/>
-                                <span className='font-semibold' style={{color: m.text}}>{m.label}</span>
+                                <LevelIcon level={SEVERITY_LEVEL[s]} size={16}/>
+                                <span className='text-sm font-semibold leading-tight' style={{color: m.text}}>{m.label}</span>
                             </label>
                         )
                     })}
@@ -71,16 +77,18 @@ export const MarkerForm = ({point, onSuccess, onCancel}: MarkerFormProps) => {
 
             <div>
                 <h3 className='rv-label mb-2'>Опис</h3>
-                <textarea rows={3} placeholder='Що саме тут заважає?' {...register('description')}
+                <textarea rows={2} placeholder='Що саме тут заважає?' {...register('description')}
                           className='w-full resize-y rounded-xl border border-line p-3 text-[15px] outline-none focus:border-brand'/>
                 {errors.description && <p className='mt-1 text-sm text-sos'>{errors.description.message}</p>}
             </div>
 
-            <div className='flex gap-2'>
+            {errors.root && <p role='alert' className='break-words text-sm text-sos'>{errors.root.message}</p>}
+
+            {/* На телефоні кнопки липнуть до низу панелі, щоб не треба було скролити форму */}
+            <div className='sticky bottom-[-18px] -mx-[18px] -mb-[18px] flex gap-2 bg-white px-[18px] pb-[18px] pt-2 shadow-[0_-8px_8px_-8px_rgba(0,0,0,0.12)] md:static md:m-0 md:p-0 md:shadow-none'>
                 <button className={`${btn.primary} flex-1 py-3`} type='submit' disabled={isSubmitting}>Додати точку</button>
                 {onCancel && <button type='button' className={btn.outline} onClick={onCancel}>Скасувати</button>}
             </div>
-            {errors.root && <p role='alert' className='text-sm text-sos'>{errors.root.message}</p>}
         </form>
     )
 }

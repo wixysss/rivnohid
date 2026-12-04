@@ -13,7 +13,8 @@ import {TrackLayer} from "../../track/components/trackLayer.tsx";
 import {VoiceNoteLayer} from "../../voice/components/voiceNoteLayer.tsx";
 import {useBaseLayer} from "../baseLayer.ts";
 import type {getMarkers} from "../requests.ts";
-
+// На телефоні зверху лежать пошук і фільтри — картка не повинна ховатися під ними
+const POPUP_PAN_TOP_LEFT: [number, number] = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? [16, 130] : [16, 16]
 export type MarkerRow = Awaited<ReturnType<typeof getMarkers>>[number]
 
 export const isDevicePoint = (m: MarkerRow) => m.source === 'device' && m.marker_types?.slug === 'point'
@@ -59,7 +60,8 @@ export const MapView = ({children, filter, showTrack = true, showVoice = true, o
                                 voice: point && (marker.voice_notes?.length ?? 0) > 0,
                                 text: !!marker.description,
                             })}>
-                        <Popup className='rv-popup' maxWidth={300}>
+                        <Popup className='rv-popup' minWidth={240} maxWidth={300}
+                               autoPanPaddingTopLeft={POPUP_PAN_TOP_LEFT} autoPanPaddingBottomRight={[16, 16]}>
                             {point ? <PointPopup marker={marker}/> : <MarkerPopup marker={marker}/>}
                         </Popup>
                     </Marker>

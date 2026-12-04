@@ -77,16 +77,20 @@ button:disabled {
 .rv-popup .leaflet-popup-content-wrapper {
     border-radius: 16px;
     padding: 0;
+    display: flow-root;
     box-shadow: 0 12px 32px rgba(19, 35, 31, 0.18);
 }
 
 .rv-popup .leaflet-popup-content {
     margin: 14px 16px;
-    width: auto !important;
-    min-width: 240px;
-    max-width: 290px;
+    /* Фіксована ширина: Leaflet міряє картку один раз при відкритті, а вона потім змінюється
+       (редагування нотатки, плеєр) — з auto-шириною картка з'їжджала відносно маркера */
+    width: min(260px, calc(100vw - 96px)) !important;
+    min-width: 0;
+    max-width: none;
     font-size: 14px;
     line-height: 1.4;
+    overflow-wrap: anywhere;
 }
 
 .rv-popup .leaflet-popup-content p {
@@ -97,15 +101,21 @@ button:disabled {
     box-shadow: none;
 }
 
+/* Посилання в картці: unlayered-стиль Leaflet перебиває Tailwind-утиліти */
+.leaflet-container .rv-popup a:not(.leaflet-popup-close-button) {
+    color: var(--color-brand);
+}
+
 .leaflet-container .rv-popup a.leaflet-popup-close-button {
     top: 10px;
     right: 10px;
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 9px;
     background: #f1f2ee;
     color: var(--color-ink);
-    font: 18px/26px var(--font-sans);
+    font: 20px/32px var(--font-sans);
 }
 
 .leaflet-tooltip {
