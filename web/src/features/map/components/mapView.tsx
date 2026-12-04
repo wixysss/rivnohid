@@ -13,8 +13,10 @@ import {TrackLayer} from "../../track/components/trackLayer.tsx";
 import {VoiceNoteLayer} from "../../voice/components/voiceNoteLayer.tsx";
 import {useBaseLayer} from "../baseLayer.ts";
 import type {getMarkers} from "../requests.ts";
+
 // На телефоні зверху лежать пошук і фільтри — картка не повинна ховатися під ними
 const POPUP_PAN_TOP_LEFT: [number, number] = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? [16, 130] : [16, 16]
+
 export type MarkerRow = Awaited<ReturnType<typeof getMarkers>>[number]
 
 export const isDevicePoint = (m: MarkerRow) => m.source === 'device' && m.marker_types?.slug === 'point'
@@ -44,35 +46,35 @@ export const MapView = ({children, filter, showTrack = true, showVoice = true, o
     // Клас rv-pale — на обгортці: className самої карти Leaflet не оновлює після створення
     return (
         <div className={`h-full w-full ${layer.pale ? 'rv-pale' : ''}`}>
-        <MapContainer center={MAP_CENTER} zoom={MAP_ZOOM} zoomControl={false} attributionControl={false} {...WORLD_LIMITS}
-                      className={`h-full w-full ${className}`}>
-            <TileLayer key={layer.label} url={layer.url} attribution={layer.attribution} maxZoom={layer.maxZoom} noWrap/>
-            <AttributionControl position='bottomleft' prefix={false}/>
+            <MapContainer center={MAP_CENTER} zoom={MAP_ZOOM} zoomControl={false} attributionControl={false} {...WORLD_LIMITS}
+                          className={`h-full w-full ${className}`}>
+                <TileLayer key={layer.label} url={layer.url} attribution={layer.attribution} maxZoom={layer.maxZoom} noWrap/>
+                <AttributionControl position='bottomleft' prefix={false}/>
 
-            {showTrack && <TrackLayer/>}
+                {showTrack && <TrackLayer/>}
 
-            {markers?.map((marker) => {
-                const point = isDevicePoint(marker)
-                return (
-                    <Marker key={marker.id} position={[marker.lat, marker.lng]}
-                            icon={createMarkerIcon(marker.severity, {
-                                device: point,
-                                voice: point && (marker.voice_notes?.length ?? 0) > 0,
-                                text: !!marker.description,
-                            })}>
-                        <Popup className='rv-popup' minWidth={240} maxWidth={300}
-                               autoPanPaddingTopLeft={POPUP_PAN_TOP_LEFT} autoPanPaddingBottomRight={[16, 16]}>
-                            {point ? <PointPopup marker={marker}/> : <MarkerPopup marker={marker}/>}
-                        </Popup>
-                    </Marker>
-                )
-            })}
+                {markers?.map((marker) => {
+                    const point = isDevicePoint(marker)
+                    return (
+                        <Marker key={marker.id} position={[marker.lat, marker.lng]}
+                                icon={createMarkerIcon(marker.severity, {
+                                    device: point,
+                                    voice: point && (marker.voice_notes?.length ?? 0) > 0,
+                                    text: !!marker.description,
+                                })}>
+                            <Popup className='rv-popup' minWidth={240} maxWidth={300}
+                                   autoPanPaddingTopLeft={POPUP_PAN_TOP_LEFT} autoPanPaddingBottomRight={[16, 16]}>
+                                {point ? <PointPopup marker={marker}/> : <MarkerPopup marker={marker}/>}
+                            </Popup>
+                        </Marker>
+                    )
+                })}
 
-            {showVoice && <VoiceNoteLayer/>}
-            <MapControls bottomOffset={controlsBottom}/>
-            {onReady && <Ready onReady={onReady}/>}
-            {children}
-        </MapContainer>
+                {showVoice && <VoiceNoteLayer/>}
+                <MapControls bottomOffset={controlsBottom}/>
+                {onReady && <Ready onReady={onReady}/>}
+                {children}
+            </MapContainer>
         </div>
     )
 }

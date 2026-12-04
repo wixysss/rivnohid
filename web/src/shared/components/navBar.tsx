@@ -1,6 +1,6 @@
 import {Link, NavLink, useNavigate} from "react-router-dom";
 import {useEffect, useRef, useState} from "react";
-import {LuActivity, LuLogOut, LuMap, LuMapPin, LuNavigation, LuSiren, LuUser} from "react-icons/lu";
+import {LuActivity, LuLogOut, LuMap, LuMapPin, LuNavigation, LuPlus, LuSiren, LuUser} from "react-icons/lu";
 import {signOut} from "../../features/auth/requests.ts";
 import {useAuthStore} from "../../features/auth/store/useAuthStore.ts";
 import {NAV_LINKS} from "../constants.ts";
@@ -77,6 +77,7 @@ export const SosButton = ({className = ''}: { className?: string }) => (
 // Нижні вкладки на телефоні
 const TABS = [
     {to: '/map', label: 'Карта', icon: LuMap},
+    {to: '/map/editor', label: 'Редактор', icon: LuPlus},
     {to: '/route', label: 'Навігатор', icon: LuNavigation},
     {to: '/live', label: 'Наживо', icon: LuActivity},
     {to: '/profile', label: 'Профіль', icon: LuUser},
