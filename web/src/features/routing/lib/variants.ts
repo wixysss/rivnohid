@@ -9,13 +9,18 @@ const problemsText = (n: number) =>
                 : `${n} проблемних точок`
 export {problemsText}
 
-// Комфорт 0–100: що більше штрафу за нерівності поруч з маршрутом, то менше
-export const comfortOf = (fine: number) => Math.max(5, Math.min(100, Math.round(100 - fine * 6)))
+// Комфорт 0–100: експоненційне згасання від штрафу, тому ніколи не «впирається в підлогу».
+// ref — масштаб штрафу, підлаштований під набір варіантів, щоб різниця між ними завжди була видна.
+const MIN_REF = 40
+export const comfortOf = (fine: number, ref = MIN_REF) =>
+    Math.max(1, Math.min(100, Math.round(100 * Math.exp(-fine / ref))))
 
 // Назви варіантів як у навігаторі: найкомфортніший (рекомендований), найкоротший, збалансований
 export const toVariants = (routes: ScoredRoute[]): Variant[] => {
     if (!routes.length) return []
     const best = routes[0]
+    const maxFine = routes.reduce((m, r) => Math.max(m, r.fine), 0)
+    const ref = Math.max(MIN_REF, maxFine / 2)
     const shortest = routes.reduce((a, b) => (b.distance < a.distance ? b : a))
     return routes.map((r) => {
         const isBest = r.id === best.id
@@ -23,7 +28,7 @@ export const toVariants = (routes: ScoredRoute[]): Variant[] => {
         return {
             ...r,
             name: isBest ? 'Найкомфортніший' : isShort ? 'Найкоротший' : 'Збалансований',
-            comfort: comfortOf(r.fine),
+            comfort: comfortOf(r.fine, ref),
             recommended: isBest,
             dashed: isShort,
         }
