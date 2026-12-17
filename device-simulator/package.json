@@ -1,0 +1,12 @@
+{
+  "name": "rivnohid-device-simulator",
+  "version": "1.0.0",
+  "description": "Имитация множества пультов Рівнохід: нагрузочный тест Supabase RPC",
+  "type": "module",
+  "engines": { "node": ">=20.12" },
+  "scripts": {
+    "start": "node src/index.js",
+    "mock": "node mock/cli.js",
+    "test": "node --test"
+  }
+}
